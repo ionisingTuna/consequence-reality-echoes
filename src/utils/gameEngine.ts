@@ -11,7 +11,9 @@ import {
   TimeOfDay,
   InventoryItem,
   ItemType,
-  INITIAL_PLAYER_STATS
+  INITIAL_PLAYER_STATS,
+  InjuryType,
+  BodyLocation
 } from '@/types/game';
 
 function calculateTimeOfDay(hour: number): TimeOfDay {
