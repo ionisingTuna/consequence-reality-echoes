@@ -1,73 +1,46 @@
-# Welcome to your Lovable project
+# Consequence Reality Echoes
 
-## Project info
+A fictional, text-based wilderness survival game that runs in the browser. You wake up lost in the wilderness after a hiking accident; read each scene, choose your next move, and live with the consequences. Every choice changes what happens next.
 
-**URL**: https://lovable.dev/projects/d79ac5ad-e509-4b72-817b-efdf25225244
+## How it plays
 
-## How can I edit this code?
+- **Scene-based choices** - each scene (forest, riverbank, clearing) offers a few actions. Outcomes are probabilistic: the same choice can go well or badly, and some actions need the right item.
+- **Survival stats** - manage health, hunger, hydration, body temperature and stamina. Body temperature tracks hypo- and hyperthermia, not just "cold".
+- **Injuries** - cuts, sprains, frostbite and more, each with a severity and a body location. Treat them with medical items before they get worse.
+- **Inventory** - food, water, tools, clothing and medical supplies with quantity, weight and condition. Eat, drink and treat yourself from the inventory panel.
+- **Game log** - a running history of what happened and why.
+- **Death and restart** - when health reaches zero the run ends, showing how long you survived, and you can start a new game.
 
-There are several ways of editing your application.
+The story starts on the landing page; the game itself is at `/play`.
 
-**Use Lovable**
+## Tech stack
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/d79ac5ad-e509-4b72-817b-efdf25225244) and start prompting.
+- Vite 5, React 18 and TypeScript
+- Tailwind CSS and shadcn/ui (Radix)
+- React Router 6 and TanStack Query
 
-Changes made via Lovable will be committed automatically to this repo.
+## Run it locally
 
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
+Requires Node.js and npm.
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
 npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+The dev server runs on port 8080.
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+Other scripts:
 
-**Use GitHub Codespaces**
+```sh
+npm run build      # production build to dist/
+npm run build:dev  # development-mode build
+npm run lint       # ESLint
+npm run preview    # preview the production build
+```
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+## Editing and deployment
 
-## What technologies are used for this project?
+This project is managed with [Lovable](https://lovable.dev/projects/d79ac5ad-e509-4b72-817b-efdf25225244). Changes made in Lovable are committed to this repo automatically, and pushes to this repo are reflected in Lovable.
 
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/d79ac5ad-e509-4b72-817b-efdf25225244) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/tips-tricks/custom-domain#step-by-step-guide)
+To publish, open the Lovable project and click Share -> Publish.
