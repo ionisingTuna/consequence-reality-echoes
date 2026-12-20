@@ -16,6 +16,7 @@ const Index = () => {
   const [gameState, setGameState] = useState<GameState | null>(null);
   const [showIntro, setShowIntro] = useState(true);
   const [gameOver, setGameOver] = useState(false);
+  const [runNumber, setRunNumber] = useState(0);
 
   // Initialize game state
   useEffect(() => {
@@ -106,6 +107,7 @@ const Index = () => {
 
   // Start a new game
   const startNewGame = () => {
+    setRunNumber(number => number + 1);
     setGameState(createInitialGameState());
     setGameOver(false);
     setShowIntro(false);
@@ -193,7 +195,9 @@ const Index = () => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2">
           <GameScene 
+            key={runNumber}
             scene={gameState.currentScene}
+            inventory={gameState.playerStats.inventory}
             onChoice={handleChoice}
             dayHour={{ day: gameState.day, hour: gameState.hour }}
           />
