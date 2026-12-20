@@ -1,19 +1,22 @@
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
-import { Scene, Choice, TimeOfDay } from "@/types/game";
+import { Scene, InventoryItem, TimeOfDay } from "@/types/game";
+import { canChoose } from "@/utils/gameEngine";
 import { Skeleton } from "@/components/ui/skeleton";
 
 interface GameSceneProps {
   scene: Scene;
+  inventory: InventoryItem[];
   onChoice: (choiceId: string) => void;
   dayHour: { day: number, hour: number };
 }
 
-const GameScene = ({ scene, onChoice, dayHour }: GameSceneProps) => {
+const GameScene = ({ scene, inventory, onChoice, dayHour }: GameSceneProps) => {
   const [imageLoaded, setImageLoaded] = useState(false);
   const [selectedChoice, setSelectedChoice] = useState<string | null>(null);
   const [animateIn, setAnimateIn] = useState(false);
+  const choiceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   
   useEffect(() => {
     setAnimateIn(false);
@@ -24,15 +27,27 @@ const GameScene = ({ scene, onChoice, dayHour }: GameSceneProps) => {
       setAnimateIn(true);
     }, 100);
     
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      if (choiceTimer.current !== null) {
+        clearTimeout(choiceTimer.current);
+        choiceTimer.current = null;
+      }
+    };
   }, [scene.id]);
   
   const handleChoiceClick = (choiceId: string) => {
+    if (choiceTimer.current !== null) return;
     setSelectedChoice(choiceId);
-    
-    // Add a small delay to show the selection before processing the choice
-    setTimeout(() => {
-      onChoice(choiceId);
+
+    // Release the selection even when a choice leaves us in the same scene.
+    choiceTimer.current = setTimeout(() => {
+      try {
+        onChoice(choiceId);
+      } finally {
+        choiceTimer.current = null;
+        setSelectedChoice(null);
+      }
     }, 400);
   };
   
@@ -78,19 +93,26 @@ const GameScene = ({ scene, onChoice, dayHour }: GameSceneProps) => {
       <h3 className="text-sm uppercase tracking-wider font-semibold mb-3 text-survival-stone">What will you do?</h3>
       
       <div className="space-y-3">
-        {scene.choices.map((choice) => (
-          <button
-            key={choice.id}
-            onClick={() => handleChoiceClick(choice.id)}
-            disabled={selectedChoice !== null}
-            className={cn(
-              "choice-button",
-              selectedChoice === choice.id && "bg-survival-clay border-survival-clay"
-            )}
-          >
-            {choice.text}
-          </button>
-        ))}
+        {scene.choices.map((choice) => {
+          const available = canChoose(choice, inventory);
+          return (
+            <button
+              key={choice.id}
+              onClick={() => handleChoiceClick(choice.id)}
+              disabled={!available || selectedChoice !== null}
+              className={cn(
+                "choice-button",
+                !available && "opacity-60 cursor-not-allowed",
+                selectedChoice === choice.id && "bg-survival-clay border-survival-clay"
+              )}
+            >
+              {choice.text}
+              {!available && (
+                <span className="block text-sm">Requires: {choice.requiresItem?.replace(/-/g, " ")}</span>
+              )}
+            </button>
+          );
+        })}
       </div>
     </div>
   );
