@@ -13,8 +13,23 @@ import {
   ItemType,
   INITIAL_PLAYER_STATS,
   InjuryType,
-  BodyLocation
+  BodyLocation,
+  Choice
 } from '@/types/game';
+
+const WATER_FILTER: InventoryItem = {
+  id: 'water-filter',
+  name: 'Water Filter',
+  type: ItemType.TOOL,
+  quantity: 1,
+  weight: 0.1,
+  condition: 100,
+  properties: {}
+};
+
+export function canChoose(choice: Choice, inventory: InventoryItem[]): boolean {
+  return !choice.requiresItem || inventory.some(item => item.id === choice.requiresItem && item.quantity > 0);
+}
 
 function calculateTimeOfDay(hour: number): TimeOfDay {
   if (hour >= 5 && hour < 8) return TimeOfDay.DAWN;
@@ -362,14 +377,15 @@ function generateClearingScene(state: GameState): Scene {
         text: "Search the clearing for useful items or signs of other people",
         outcomes: [
           {
-            text: "Searching around the old fire pit, you find some discarded items that previous campers left behind: a small metal pot and some paracord.",
+            text: "Searching around the old fire pit, you find some discarded items that previous campers left behind: a small metal pot, some paracord, and a spare water filter.",
             probability: 0.4,
             statChanges: [
               { stat: "stamina", value: -5, reason: "Searching effort" }
             ],
             itemChanges: [
               { itemId: "metal-pot", quantity: 1, reason: "Found in clearing" },
-              { itemId: "paracord", quantity: 1, reason: "Found in clearing" }
+              { itemId: "paracord", quantity: 1, reason: "Found in clearing" },
+              { itemId: "water-filter", quantity: 1, reason: "Found in clearing" }
             ],
             injuryChanges: []
           },
@@ -413,6 +429,9 @@ function generateClearingScene(state: GameState): Scene {
 
 // Create the initial game state
 export function createInitialGameState(): GameState {
+  const playerStats = structuredClone(INITIAL_PLAYER_STATS);
+  playerStats.inventory.push(structuredClone(WATER_FILTER));
+
   // Generate the initial forest scene
   const initialScene = generateForestScene({
     day: 1,
@@ -426,7 +445,7 @@ export function createInitialGameState(): GameState {
       resources: []
     },
     currentScene: {} as Scene, // This will be replaced
-    playerStats: INITIAL_PLAYER_STATS,
+    playerStats,
     history: []
   });
 
@@ -443,7 +462,7 @@ export function createInitialGameState(): GameState {
       resources: []
     },
     currentScene: initialScene,
-    playerStats: INITIAL_PLAYER_STATS,
+    playerStats,
     history: []
   };
 }
@@ -461,28 +480,24 @@ export function processChoice(state: GameState, choiceId: string): GameState {
   }
   
   // Check if the choice requires an item the player doesn't have
-  if (choice.requiresItem) {
-    const hasRequiredItem = state.playerStats.inventory.some(item => item.id === choice.requiresItem);
-    if (!hasRequiredItem) {
-      // Player doesn't have the required item
-      return {
-        ...newState,
-        history: [
-          ...newState.history,
-          {
-            timestamp: Date.now(),
-            day: newState.day,
-            hour: newState.hour,
-            sceneId: newState.currentScene.id,
-            choiceId,
-            outcomeText: "You don't have the necessary equipment for this action.",
-            statChanges: [],
-            itemChanges: [],
-            injuryChanges: []
-          }
-        ]
-      };
-    }
+  if (!canChoose(choice, state.playerStats.inventory)) {
+    return {
+      ...newState,
+      history: [
+        ...newState.history,
+        {
+          timestamp: Date.now(),
+          day: newState.day,
+          hour: newState.hour,
+          sceneId: newState.currentScene.id,
+          choiceId,
+          outcomeText: "You don't have the necessary equipment for this action.",
+          statChanges: [],
+          itemChanges: [],
+          injuryChanges: []
+        }
+      ]
+    };
   }
   
   // Select an outcome based on probabilities
@@ -524,6 +539,9 @@ export function processChoice(state: GameState, choiceId: string): GameState {
         let newItem: InventoryItem | null = null;
         
         switch (change.itemId) {
+          case 'water-filter':
+            newItem = { ...WATER_FILTER, properties: { ...WATER_FILTER.properties }, quantity: change.quantity };
+            break;
           case 'water-bottle':
             newItem = {
               id: 'water-bottle',
