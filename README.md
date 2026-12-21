@@ -38,9 +38,3 @@ npm run build:dev  # development-mode build
 npm run lint       # ESLint
 npm run preview    # preview the production build
 ```
-
-## Editing and deployment
-
-This project is managed with [Lovable](https://lovable.dev/projects/d79ac5ad-e509-4b72-817b-efdf25225244). Changes made in Lovable are committed to this repo automatically, and pushes to this repo are reflected in Lovable.
-
-To publish, open the Lovable project and click Share -> Publish.
