@@ -2,6 +2,8 @@
 
 A fictional, text-based wilderness survival game that runs in the browser. You wake up lost in the wilderness after a hiking accident; read each scene, choose your next move, and live with the consequences. Every choice changes what happens next.
 
+[Watch the 8 second promo](promo/promo.mp4)
+
 ## Screenshots
 
 ![The Dense Forest scene with three choices, status meters and inventory](./survival-choices.png)
