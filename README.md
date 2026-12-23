@@ -38,3 +38,23 @@ npm run build:dev  # development-mode build
 npm run lint       # ESLint
 npm run preview    # preview the production build
 ```
+
+## Architecture
+
+```mermaid
+flowchart TD
+    A["React landing page and game view"] --> B["Player chooses an action"]
+    B --> C["src/utils/gameEngine.ts: update game state"]
+    C --> D["GameScene, status, inventory and log components"]
+    E["Game engine tests"] --> C
+```
+
+## Local setup
+
+```mermaid
+flowchart TD
+    A["Node.js and npm"] --> B["npm ci"]
+    B --> C["npm run dev: local game"]
+    B --> D["npm run build: dist output"]
+    D --> E["npm run preview"]
+```
