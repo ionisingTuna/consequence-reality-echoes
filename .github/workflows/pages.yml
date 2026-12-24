@@ -1,0 +1,61 @@
+name: Publish GitHub Pages
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/pages.yml'
+      - 'src/**'
+      - 'public/**'
+      - 'index.html'
+      - 'package*.json'
+      - 'vite.config.ts'
+      - 'tailwind.config.ts'
+      - 'postcss.config.js'
+      - 'tsconfig*.json'
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Build for a GitHub Pages project site
+        run: |
+          python3 - <<'PYTHON'
+          from pathlib import Path
+          app = Path('src/App.tsx')
+          source = app.read_text()
+          assert source.count('BrowserRouter') == 3, 'Review how the app routes before deploying to Pages.'
+          app.write_text(source.replace('BrowserRouter', 'HashRouter'))
+          not_found = Path('src/pages/NotFound.tsx')
+          source = not_found.read_text()
+          assert 'href="/"' in source, 'Review the not-found link before deploying to Pages.'
+          not_found.write_text(source.replace('href="/"', 'href="#/"'))
+          html = Path('index.html')
+          source = html.read_text()
+          html.write_text(''.join(line for line in source.splitlines(keepends=True)
+                                  if 'cdn.gpteng.co' not in line and 'DO NOT REMOVE THIS SCRIPT' not in line))
+          PYTHON
+          npm run build -- --base=/consequence-reality-echoes/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - id: deploy
+        uses: actions/deploy-pages@v4
