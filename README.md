@@ -2,6 +2,8 @@
 
 A fictional, text-based wilderness survival game that runs in the browser. You wake up lost in the wilderness after a hiking accident; read each scene, choose your next move, and live with the consequences. Every choice changes what happens next.
 
+https://github.com/user-attachments/assets/b29bff1f-2bb3-4bb2-8ca8-ccdd0aab044a
+
 [Watch the 8 second promo](promo/promo.mp4)
 
 ## Screenshots
