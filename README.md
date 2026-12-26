@@ -68,3 +68,18 @@ flowchart TD
     B --> D["npm run build: dist output"]
     D --> E["npm run preview"]
 ```
+
+## Optional error monitoring
+
+Monitoring is off by default and runs only on HTTPS production builds.
+For a deployment where crash reporting is authorized, set
+`VITE_CONSEQUENCE_REALITY_ECHOES_SENTRY_ENABLED=true` and `VITE_CONSEQUENCE_REALITY_ECHOES_SENTRY_DSN` to this app's
+Sentry project DSN before building. Optionally set
+`VITE_CONSEQUENCE_REALITY_ECHOES_SENTRY_ENVIRONMENT` to a deployment label such as `staging`.
+Leave the flag unset for local or unapproved deployments.
+
+The SDK sends standard exception types and first-party bundle positions only.
+It does not send raw error messages, URLs with query strings, user information,
+requests, breadcrumbs, logs, performance traces, or recordings.
+
+Run the payload checks with `npm test`.
